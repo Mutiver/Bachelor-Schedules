@@ -1,0 +1,113 @@
+@if (schedule) {
+  <div class="details-container">
+    <div class="container">
+      <h2>{{ schedule.name }}</h2>
+      @if (!seeLogs) {
+        <form [formGroup]="editForm">
+          <p><strong>Log Status: </strong>{{ schedule.logStatus }}</p>
+          <p><strong>{{ 'schedules.details.lastRun' | translate}}: </strong>{{ schedule.lastExecutedAt | date:'medium'}}</p>
+          <div class="field-row">
+            <strong>Schedule: </strong>
+            @if (editing['schedule']) {
+              <mat-form-field>
+                <input matInput formControlName="schedule" />
+              </mat-form-field>
+              <button mat-fab class="cancel-field-button" (click)="toggleEdit('schedule')"><mat-icon>cancel</mat-icon></button>
+            } @else {
+              <button class="field-button" (click)="toggleEdit('schedule')">{{ schedule.schedule }}</button>
+            }
+          </div>
+          <div class="data-container">
+            <p><strong>Data:</strong></p>
+            <ul>
+              @for (key of visibleDataFields; track key; let i = $index) {
+                <li>
+              <!-- <li *ngFor="let key of visibleDataFields; let i = index"> -->
+                  <div class="field-row">
+                    <strong>{{ ('schedules.details.data.' + key) | translate }}:</strong>
+                    @if (i === 0) { {{ schedule.data[key] }} } @else if (editing[key]) {
+                      <mat-form-field>
+                        <input matInput [formControlName]="key" />
+                      </mat-form-field>
+                      <button mat-fab class="cancel-field-button" (click)="toggleEdit(key)"><mat-icon>cancel</mat-icon></button>
+                    } @else {
+                      <button class="field-button" (click)="toggleEdit(key)">{{ schedule.data[key] }}</button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+          @if (schedule.repeats !== null) {
+            <div class="field-row">
+              <strong>{{ 'schedules.details.repeats' | translate }}:</strong>
+              @if (editing['repeats']) {
+              <mat-form-field>
+                <input matInput formControlName="repeats" />
+              </mat-form-field>
+              <button mat-fab class="cancel-field-button" (click)="toggleEdit('repeats')"><mat-icon>cancel</mat-icon></button>
+              } @else {
+              <button class="field-button" (click)="toggleEdit('repeats')">{{ schedule.repeats }}</button>
+              }
+            </div>
+          } @if (schedule.ttl !== null) {
+            <div class="field-row">
+              <strong>{{ 'schedules.details.ttl' | translate }}:</strong>
+            @if (editing['ttl']) {
+              <mat-form-field>
+                <input matInput formControlName="ttl" />
+              </mat-form-field>
+              <button mat-fab class="cancel-field-button" (click)="toggleEdit('ttl')"><mat-icon>cancel</mat-icon></button>
+            } @else {
+              <button class="field-button" (click)="toggleEdit('ttl')">{{ schedule.ttl | date:'medium' }}</button>
+            }
+          </div>
+          } @if (schedule.createdByUserName !== null) {
+            <p><strong>{{ 'schedules.details.createdBy' | translate }}:</strong> {{ createdByUserName || 'Unknown' }}</p>
+          }
+          <p><strong>{{ 'schedules.details.createdAt' | translate }}:</strong> {{ schedule.createdAt | date:'medium' }}</p>
+          @if (editingAny) {
+            <div class="top-container">
+              <button mat-fab extended (click)="save()"><mat-icon>save</mat-icon> {{ 'schedules.details.save' | translate }}</button>
+              <button mat-fab extended (click)="cancel()"><mat-icon>cancel</mat-icon> {{ 'schedules.details.cancel' | translate }}</button>
+            </div>
+          }
+        </form>
+      } @else {
+        <h2>Logs for {{ schedule.name }}</h2>
+        <table mat-table [dataSource]="dataSource">
+          <ng-container matColumnDef="logType">
+            <th mat-header-cell *matHeaderCellDef>{{ "schedules.details.logType" | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.logType }}</td>
+          </ng-container>
+          <ng-container matColumnDef="message">
+            <th mat-header-cell *matHeaderCellDef>{{ "schedules.details.message" | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.message }}</td>
+          </ng-container>
+          <ng-container matColumnDef="loggedAt">
+            <th mat-header-cell *matHeaderCellDef>{{ "schedules.details.loggedAt" | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.loggedAt | date:'medium' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="columns.length">{{ "tables.noDataAvailable" | translate }}</td>
+          </tr>
+        </table>
+
+        <mat-paginator
+          [length]="dataSource.totalAmountOfEntries"
+          [pageSize]="5"
+          [hidePageSize]="true"
+        ></mat-paginator>
+      }
+      <div class="top-container">
+        <button mat-fab extended (click)="viewLogs()"><mat-icon>{{ seeLogs ? 'arrow_downward' : 'arrow_upward' }}</mat-icon> {{ seeLogs ? ('schedules.details.hideLogs' | translate) : ('schedules.details.viewLogs' | translate) }}</button>
+        <button mat-fab extended (click)="executeJob()"><mat-icon>play_arrow</mat-icon> {{ 'schedules.details.execute' | translate }}</button>
+        <button mat-fab extended (click)="deleteSchedule()"><mat-icon>delete</mat-icon> {{ 'schedules.details.delete' | translate }}</button>
+      </div>
+    </div>
+  </div>
+}

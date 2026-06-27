@@ -1,0 +1,7 @@
+-- Danish --
+Da dette projekt blev udviklet i samarbejde med Tryg AffinityIT og viderebygget på deres eksisterende system, vil projektet ikke kunne buildes da det gør brug af implementationer fra andre services i systemet.
+Der er derfor kun inkluderet source kode, til at kunne se udviklingen af projektet Schedules lavet af Oliver Sebastian Nielsen.
+
+-- English --
+Since this project was developed in collaboration with Tryg AffinityIT and created on the existing system, the project can't be build as it uses implementation from other services in the system.
+There wil then only be included source code, to be able to see the development of the project Schedules created by Oliver Sebastian Nielsen.
